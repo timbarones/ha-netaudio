@@ -1,5 +1,5 @@
 name: NetAudio – Dante Controller
-version: '1.0.0'
+version: '1.0.1'
 slug: netaudio
 description: Unofficial Dante network controller and HTTP API
 url: https://github.com/timbarones/ha-netaudio
@@ -9,6 +9,6 @@ startup: application
 boot: auto
 init: false
 host_network: true
-webui: https://[HOST]:4781
+webui: "https://[HOST]:[PORT:4781]"
 options: {}
 schema: {}
