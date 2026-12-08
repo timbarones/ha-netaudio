@@ -1,3 +1,8 @@
+# 1.0.4
+
+- Forward chunked HTTP request bodies through ingress.
+- Log mutation body lengths for troubleshooting.
+
 # 1.0.3
 
 - Rewrite absolute module asset URLs in HTML and JavaScript for Ingress.
