@@ -22,8 +22,26 @@ class Proxy(BaseHTTPRequestHandler):
         headers["Host"] = "127.0.0.1:4780"
         headers["Accept-Encoding"] = "identity"
         length = int(self.headers.get("Content-Length", "0"))
+        body_in = None
+        if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
+            chunks = []
+            while True:
+                size = int(self.rfile.readline().split(b";", 1)[0].strip(), 16)
+                if size == 0:
+                    while self.rfile.readline() not in (b"\r\n", b"\n", b""):
+                        pass
+                    break
+                chunks.append(self.rfile.read(size))
+                self.rfile.read(2)
+            body_in = b"".join(chunks)
+        elif length:
+            body_in = self.rfile.read(length)
+        if body_in is not None:
+            headers["Content-Length"] = str(len(body_in))
+        if self.command in ("POST", "PUT", "PATCH", "DELETE"):
+            self.log_message("Forwarding %s body: %d bytes", self.command, len(body_in or b""))
         try:
-            conn.request(self.command, path, self.rfile.read(length) if length else None, headers)
+            conn.request(self.command, path, body_in, headers)
             res = conn.getresponse()
             ct = res.getheader("Content-Type","")
             streaming = "text/event-stream" in ct
