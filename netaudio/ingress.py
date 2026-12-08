@@ -33,12 +33,18 @@ class Proxy(BaseHTTPRequestHandler):
                 html = re.sub(r'(src|href|action)=(["\'])/(?!/)', lambda m: m[1]+"="+m[2]+prefix+"/", html)
                 script = """<script>(()=>{const p=PREFIX;const u=x=>typeof x==='string'&&x.startsWith('/')&&!x.startsWith('//')&&!x.startsWith(p+'/')?p+x:x;const f=window.fetch;window.fetch=(x,o)=>f.call(window,u(x),o);const E=window.EventSource;window.EventSource=class extends E{constructor(x,o){super(u(x),o)}};const a=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,x,...r){return a.call(this,m,u(x),...r)};})();</script>""".replace("PREFIX",repr(prefix))
                 html = re.sub(r"<head[^>]*>",lambda m:m[0]+script,html,count=1,flags=re.I)
+                html = re.sub(r"""(["'])/(_assets/[^"'\s]+)\1""", lambda m: m[1]+prefix+"/"+m[2]+m[1], html)
                 body = html.encode("utf-8")
+            elif body is not None and prefix and ("javascript" in ct or path.split("?")[0].endswith((".js",".mjs"))):
+                js = body.decode("utf-8")
+                js = re.sub(r"""(["'])/(_assets/[^"'\s]+)\1""", lambda m: m[1]+prefix+"/"+m[2]+m[1], js)
+                body = js.encode("utf-8")
             self.send_response(res.status)
             for k,v in res.getheaders():
-                if k.lower() in {"connection","transfer-encoding","content-length","x-frame-options","content-security-policy"}: continue
+                if k.lower() in {"connection","transfer-encoding","content-length","x-frame-options","content-security-policy","etag","cache-control","content-md5"}: continue
                 if k.lower()=="location" and prefix and v.startswith("/") and not v.startswith("//"): v=prefix+v
                 self.send_header(k,v)
+            self.send_header("Cache-Control","no-store")
             self.send_header("Content-Security-Policy","frame-ancestors 'self'")
             if body is not None: self.send_header("Content-Length",str(len(body)))
             else:
