@@ -1,3 +1,8 @@
+# 1.0.3
+
+- Rewrite absolute module asset URLs in HTML and JavaScript for Ingress.
+- Disable caching of proxied responses during compatibility testing.
+
 # 1.0.2
 
 - Experimental Home Assistant Ingress and sidebar panel.
