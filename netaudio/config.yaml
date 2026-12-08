@@ -1,5 +1,5 @@
 name: NetAudio – Dante Controller
-version: '1.0.2'
+version: '1.0.3'
 slug: netaudio
 description: Unofficial Dante network controller and HTTP API
 url: https://github.com/timbarones/ha-netaudio
